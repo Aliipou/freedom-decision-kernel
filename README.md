@@ -2,6 +2,55 @@
 
 **Live (graph):** [https://ali-freedom-decision-kernel.vercel.app](https://ali-freedom-decision-kernel.vercel.app)
 
+## At a glance (2026-12)
+
+FDK is the legitimacy layer of a security infrastructure for AI agents. Before an agent acts,
+FDK answers one deterministic question: does this action violate a legitimate ownership or
+consent right? It can only DENY. It never grants authority, and no later layer can override
+its denial. It is a frozen, fully tested Python kernel with a Rust parity port, Lean proofs of
+its safety theorems, and a TLA+ model check.
+
+**How it fits the stack:** Freedom Theory → **FDK (legitimacy)** →
+[Sluicegate](https://github.com/Aliipou/sluicegate) (authority kernel) →
+[Decision OS](https://github.com/Aliipou/decision-os) (signed decisions, PEP, gateway) → audit.
+
+**Attribution.** The [Theory of Freedom](https://github.com/Aliipou/freedom-theory) and every
+normative claim in it (A1-A7, consent, exit) are by **Mohammad Ali Jannat Khah Doust**
+(CC BY 4.0). FDK, the engineering, is by Ali Pourrahim. See section 11.
+
+### Verification status
+
+**A proof is valid only for the exact implementation and assumptions it covers.**
+
+CI run [32653050413](https://github.com/Aliipou/freedom-decision-kernel/actions/runs/32653050413)
+@ `5de945ef` is green on all six jobs: Python lint, `mypy --strict` and tests at a 100% coverage
+gate (3.11, 3.12, 3.13); Lean proofs (`lake build Fdk`, zero `sorry`); the TLA+ model check
+(`spec/MC_fdk.tla`); and the Rust parity port (`cargo test`).
+
+| Layer | MODEL_PROVED | IMPLEMENTATION_REFINED | END_TO_END_COMPOSED |
+|---|---|---|---|
+| FDK safety theorems (no legitimate slavery, no action without consent, no machine sovereignty, welfare independence, ...) | yes: `formal/Fdk.lean`, in CI | no. The Python kernel is linked to the model by property tests and the Rust parity port, not by a proof | not yet. The Decision OS stack theorem (in review) discharges its legitimacy obligation with the Decision OS `CoreV2` model; linking this repository's `Fdk.lean` to it is open |
+| A1-A7 mapped to executable rules (traceability) | no: no traceability matrix yet | no | no |
+
+### Known limitations and trusted base
+
+- FDK decides on the facts it is given (ownership, consent, flags). It does not attest that
+  they match the world; that belongs to the identity and registry layers.
+- Normative validity of the axioms is outside what engineering evidence can decide. Independence
+  from Nozick, Pettit and Sen is reopened and undetermined (below).
+- Trusted: the Python interpreter, the Lean kernel, TLC, rustc.
+
+### Reproduce
+
+```bash
+pip install -e ".[dev]" && pytest --cov=fdk_kernel --cov=fdk_research --cov-fail-under=100
+(cd formal && lake build Fdk)
+(cd spec && java -cp ../tla2tools.jar tlc2.TLC -config MC_fdk.cfg MC_fdk.tla)
+(cd rust && cargo test)
+```
+
+---
+
 > **What this repository is (2026-07).** The **legitimacy** half of a two-layer
 > system — **SYSTEM = Legitimacy ⊥ Authority**. FDK (legitimacy: ownership / consent /
 > verifier) is here; AuthGate (authority: delegated machine property rights,
